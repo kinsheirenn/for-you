@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nembak Drama ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff5977;
+    --pink-dark:#ff2e55;
+    --cream:#fff6f8;
+  }
+
+  *{box-sizing:border-box}
+  body,html{height:100%;margin:0;font-family:'Poppins',sans-serif;overflow:hidden;background:#f7d5db}
+
+  /* BACKGROUND - gunakan bg.jpg di folder yang sama, ganti jika perlu */
+  .bg{
+    position:fixed;inset:0;
+    background: url('bg.jpg') center/cover no-repeat;
+    filter: saturate(1.05) contrast(1.02);
+    z-index:0;
+  }
+  /* lembut overlay agar teks kebaca */
+  .bg::after{
+    content:"";position:absolute;inset:0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.18));
+  }
+
+  /* CENTER STAGE */
+  .stage{
+    position:relative; z-index:2;
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+
+  /* ENVELOPE (custom CSS) */
+  .envelope-wrap{
+    width:360px; height:240px; perspective:1200px;
+    pointer-events:auto; cursor:pointer;
+  }
+
+  .envelope{
+    width:100%; height:100%; position:relative;
+    transform-style:preserve-3d; transition: transform 0.9s ease;
+    transform-origin: center bottom;
+  }
+
+  /* base of letter visible inside */
+  .paper{
+    position:absolute;inset:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff8f9);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    padding:22px; text-align:center; z-index:1;
+    transform: translateZ(-1px);
+  }
+
+  /* flap top (the triangular closing) */
+  .flap{
+    position:absolute; left:0; right:0; height:50%;
+    background: linear-gradient(180deg,var(--pink),var(--pink-dark));
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 8px;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    backface-visibility: hidden;
+    z-index:3;
+    transition: transform 1s cubic-bezier(.2,.9,.3,1);
+    box-shadow: 0 8px 30px rgba(255,80,120,0.16), inset 0 -4px 8px rgba(0,0,0,0.06);
+  }
+
+  /* bottom flap (back) */
+  .back{
+    position:absolute; inset:auto 0 0 0; height:50%;
+    background: linear-gradient(180deg,#ffdfe7,#ffc7d2);
+    border-radius: 0 0 12px 12px; z-index:0;
+  }
+
+  /* inner content (hidden before open) */
+  .inner{
+    opacity:0; transform: translateY(16px) scale(.98); transition: all .9s ease;
+  }
+  .inner img{
+    width:120px; height:120px; object-fit:cover; border-radius:50%;
+    border:4px solid var(--pink); box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
+  .inner h3{ margin:12px 0 6px; color:var(--pink-dark); font-size:20px;}
+  .inner p{ margin:0;color:#444; line-height:1.4; font-size:15px;}
+
+  /* ENVELOPE CLICKED STATES - classes toggled by JS */
+  .open .flap{ transform: rotateX(-180deg); }
+  .open .inner{ opacity:1; transform: translateY(0) scale(1); transition-delay: 0.6s; }
+
+  /* CARD (after envelope opens) */
+  .card{
+    position: absolute; width:360px; max-width:92%; padding:26px; border-radius:16px;
+    background: linear-gradient(180deg, #fff, #fff9fb);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.25);
+    text-align:center; transform: scale(.85); opacity:0; transition: all .7s cubic-bezier(.2,.9,.3,1);
+    z-index:1; pointer-events:auto;
+  }
+  .card.show{ transform: scale(1); opacity:1; }
+
+  .card h2{ margin:6px 0 10px; color:var(--pink-dark); font-size:22px; letter-spacing:0.2px }
+  .card p{ color:#333; font-size:16px; margin:0 0 14px; line-height:1.4 }
+  .btns{display:flex; gap:12px; justify-content:center}
+  .btn{
+    padding:10px 18px; border-radius:999px; border: none; cursor:pointer; font-weight:600; font-size:15px;
+    transition: transform .15s ease;
+  }
+  .btn:active{ transform: scale(.98) }
+  .yes{ background: linear-gradient(90deg,var(--pink-dark),var(--pink)); color:white; box-shadow: 0 10px 30px rgba(255,50,100,0.25) }
+  .no{ background:#eee; color:#666; }
+
+  /* HEART PARTICLES container */
+  .particles{ position:fixed; inset:0; pointer-events:none; z-index:3; }
+
+  /* small UI - audio control */
+  .top-right{
+    position:fixed; right:18px; top:18px; z-index:6; display:flex; gap:8px; align-items:center;
+    background: rgba(255,255,255,0.6); padding:6px 10px; border-radius:999px;
+    backdrop-filter: blur(6px);
+  }
+  .icon-btn{ border:none; background:transparent; cursor:pointer; font-size:18px; padding:6px; }
+  .small-txt{ font-size:13px; color:#333; margin-left:6px }
+
+  /* responsive tweaks */
+  @media (max-width:420px){
+    .envelope-wrap{ width:86vw; height:52vw; }
+    .card{ width:86vw }
+  }
+</style>
+</head>
+<body>
+
+  <!-- background image (replace bg.jpg with your photo) -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- audio control (optional) - replace music.mp3 or leave absent) -->
+  <div class="top-right" id="audioUI" aria-hidden="true">
+    <button class="icon-btn" id="audioToggle" title="Play / Pause">🔈</button>
+    <div class="small-txt">Musik</div>
+  </div>
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+  <div class="stage" id="stage">
+    <!-- particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- envelope (custom) -->
+    <div class="envelope-wrap" id="envWrap" title="Klik amplop untuk membuka">
+      <div class="envelope" id="envelope" role="button" aria-label="Amplop cinta">
+        <div class="paper">
+          <div class="inner" id="inner">
+            <!-- CEWEK PHOTO: ganti cewek.jpg dengan foto yang kamu mau -->
+            <img id="girlPhoto" src="nanda3.jpeg" alt="Foto">
+            <h3>Hai, nama kamu</h3>
+            <p> Aku pengen bilang sesuatu yang penting... </p>
+          </div>
+        </div>
+        <div class="flap" id="flap"></div>
+        <div class="back"></div>
+      </div>
+    </div>
+
+    <!-- card that appears after open -->
+    <div class="card" id="card">
+      <h2>💌 Mau jadi pacarku?</h2>
+      <p>Aku selalu senang kalau kamu ada. Mau nggak kita jalani ini bareng?</p>
+      <div class="btns">
+        <button class="btn yes" id="yesBtn">Mau banget ❤️</button>
+        <button class="btn no" id="noBtn">Maaf, belum siap</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- CONFIG ----------
+  // You can change these names to match your local files:
+  // - bg.jpg  --> background foto
+  // - cewek.jpg --> foto cewek (di dalam surat)
+  // - music.mp3 --> musik (opsional)
+  // ----------------------------
+
+  const envelope = document.getElementById('envelope');
+  const envWrap = document.getElementById('envWrap');
+  const inner = document.getElementById('inner');
+  const card = document.getElementById('card');
+  const particles = document.getElementById('particles');
+  const bgMusic = document.getElementById('bgMusic');
+  const audioToggle = document.getElementById('audioToggle');
+  const audioUI = document.getElementById('audioUI');
+
+  // Try to show audio UI only if a music file exists (best-effort)
+  fetchIfExists('music.mp3').then(exists=>{
+    if(!exists){
+      audioUI.style.display='none';
+    }
+  });
+
+  // open state handler
+  let opened = false;
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('open'); // for CSS transitions
+    envWrap.style.cursor='default';
+    // emit little sparkle hearts from center
+    emitHearts(14);
+    // show card after a short dramatic delay
+    setTimeout(()=> {
+      // hide envelope elegantly
+      envWrap.style.transition = 'transform .9s ease, opacity .7s ease';
+      envWrap.style.transform = 'translateY(-40px) scale(.96)';
+      envWrap.style.opacity = '0';
+      setTimeout(()=>{
+        envWrap.style.display = 'none';
+        showCard();
+      },700);
+    }, 1200);
+    // start music if available and user hasn't interacted before
+    tryPlayMusic();
+  }
+
+  envelope.addEventListener('click', openEnvelope);
+
+  // also open automatically after 2.5s if user doesn't click
+  let autoTimer = setTimeout(()=> {
+    if(!opened) openEnvelope();
+  }, 2500);
+
+  // show card
+  function showCard(){
+    card.classList.add('show');
+    // shower of hearts
+    emitHearts(22, {burst:true});
+  }
+
+  // yes/no button behaviors
+  document.getElementById('yesBtn').addEventListener('click', ()=>{
+    emitterConfettiLove();
+    SwalLike('Yee! Kita jadi pasangan! ❤️');
+  });
+  document.getElementById('noBtn').addEventListener('click', ()=>{
+    emitterSadHeart();
+    SwalLike('Gak apa-apa, aku masih sayang kok 🥺');
+  });
+
+  // small sweet alert substitute (we don't include external lib)
+  function SwalLike(text){
+    // simple modal replacement
+    let modal = document.createElement('div');
+    modal.style.position='fixed'; modal.style.inset=0; modal.style.display='flex';
+    modal.style.justifyContent='center'; modal.style.alignItems='center'; modal.style.zIndex=9999;
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:12px;padding:24px 28px;max-width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35)">
+        <div style="font-weight:700;color:var(--pink-dark);margin-bottom:10px">${text}</div>
+        <button id="closeModal" style="margin-top:8px;padding:8px 14px;border-radius:8px;border:none;background:var(--pink-dark);color:#fff;cursor:pointer">Tutup</button>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById('closeModal').onclick = ()=> modal.remove();
+  }
+
+  // ---------- PARTICLES: hearts ----------
+  function emitHearts(count=12, opts={}){
+    for(let i=0;i<count;i++){
+      const el = document.createElement('div');
+      el.className = 'heartParticle';
+      // style: small heart via CSS-in-JS
+      const size = Math.random()*18 + 12;
+      el.style.position='absolute';
+      el.style.left = (window.innerWidth/2 + (Math.random()*260 - 130)) + 'px';
+      el.style.top = (window.innerHeight/2 + (Math.random()*80 - 40)) + 'px';
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.transform = 'rotate(45deg)';
+      el.style.zIndex = 5;
+      const hue = Math.floor(Math.random()*30) + 330; // pink/red hues
+      el.style.background = `linear-gradient(180deg,hsl(${hue},85%,60%), hsl(${hue-10},70%,50%))`;
+      el.style.borderRadius = '4px';
+      // pseudo hearts with ::before/::after not possible, so create two circles
+      const c1 = document.createElement('div');
+      const c2 = document.createElement('div');
+      [c1,c2].forEach(c=>{
+        c.style.position='absolute'; c.style.width=size+'px'; c.style.height=size+'px';
+        c.style.background = el.style.background; c.style.borderRadius='50%';
+      });
+      c1.style.left = '0px'; c1.style.top = '-'+(size/2)+'px';
+      c2.style.left = '-'+(size/2)+'px'; c2.style.top = '0px';
+      el.appendChild(c1); el.appendChild(c2);
+      particles.appendChild(el);
+
+      // animation (random path)
+      const toX = (Math.random()*200 - 100);
+      const toY = -(Math.random()*380 + 140);
+      const rotate = (Math.random()*720 - 360);
+      el.animate([
+        { transform: `translate(0,0) rotate(45deg) scale(1)`, opacity:1 },
+        { transform: `translate(${toX}px, ${toY}px) rotate(${rotate}deg) scale(.9)`, opacity:0 }
+      ], {
+        duration: Math.random()*900 + 1400,
+        easing: 'cubic-bezier(.2,.8,.2,1)',
+        delay: Math.random()*200
+      });
+      // cleanup
+      setTimeout(()=> el.remove(), 2600 + Math.random()*700);
+    }
+  }
+
+  // confetti-like heavy hearts for success
+  function emitterConfettiLove(){
+    emitHearts(36, {burst:true});
+    setTimeout(()=> emitHearts(28, {burst:true}), 300);
+  }
+  function emitterSadHeart(){
+    emitHearts(8);
+  }
+
+  // ---------- Audio handling ----------
+  audioToggle.addEventListener('click', ()=>{
+    if(bgMusic.paused) { bgMusic.play().catch(()=>{}); audioToggle.textContent='🔊'; }
+    else { bgMusic.pause(); audioToggle.textContent='🔈'; }
+  });
+
+  // try to play music on open or user click - browsers require gesture to start audio
+  function tryPlayMusic(){
+    if(!bgMusic) return;
+    bgMusic.play().then(()=>{ audioToggle.textContent='🔊'; })
+      .catch(()=>{ /* autoplay blocked; user must press */ });
+  }
+
+  // helper to check file existence (best-effort using fetch)
+  function fetchIfExists(path){
+    return fetch(path, {method:'HEAD'}).then(r => r.ok).catch(()=>false);
+  }
+
+  // small accessibility: keyboard open (Enter/Space)
+  envWrap.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' || e.key===' ') openEnvelope();
+  });
+
+  // Preload picture and gracefully fallback if missing
+  const girl = document.getElementById('girlPhoto');
+  girl.addEventListener('error', ()=> {
+    // if cewek.jpg missing, use placeholder online
+    girl.src = 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=60&auto=format&fit=crop';
+  });
+
+  // small UX: show a tiny tooltip on first load by focusing envelope
+  envWrap.setAttribute('tabindex','0');
+
+  // Optional: if you want to debug - expose functions
+  window._dev = {openEnvelope, emitHearts, showCard};
+</script>
+
+</body>
+</html>

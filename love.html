@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Nanda My love ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Gradient lembut + gambar background */
+            background: url('4871703.jpg') center/cover no-repeat;
+            position: relative;
+        }
+
+        /* Overlay bokeh */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.3) 0%, transparent 20%),
+                radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.3) 0%, transparent 25%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0%, transparent 20%),
+                radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.25) 0%, transparent 20%);
+            background-size: cover;
+            z-index: 0;
+            animation: bokehMove 10s infinite alternate ease-in-out;
+        }
+
+        /* Animasi bokeh */
+        @keyframes bokehMove {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-20px, -20px) scale(1.1);
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            position: relative;
+            animation: fadeIn 1.2s ease-in-out;
+            z-index: 1;
+            /* Biar container di atas overlay */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        img {
+            max-width: 150px;
+            border-radius: 50%;
+            border: 4px solid #ff6b81;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            margin-top: 20px;
+        }
+
+        p {
+            color: #555;
+            margin: 15px 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #ff4d6d;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #ff6b81;
+            transform: scale(1.05);
+        }
+
+        .heart,
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .heart {
+            color: red;
+            font-size: 20px;
+            animation: floatUp 3s linear infinite;
+        }
+
+        .sparkle {
+            color: gold;
+            font-size: 14px;
+            animation: sparkleUp 2.5s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+        }
+
+        @keyframes sparkleUp {
+            0% {
+                transform: translate(0, 0) scale(0.5);
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--x), var(--y)) scale(1.2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <img src="nanda3.jpeg" alt="Foto Kamu">
+        <h1>❤️ Mau jadi pacarku? ❤️</h1>
+        <p>Aku selalu seneng kamu ada di setiap hariku,
+            kamu lucu banget, bikin aku nggak bisa berhenti senyum,
+            kamu adalah orang yang paling spesial buatku.</p>
+        <p>Aku udah lama suka sama kamu, mau nggak kita bareng-bareng selamanya?</p>
+        <button class="btn" onclick="jawab('iya')">Mau ❤️</button>
+        <button class="btn" onclick="jawab('tidak')">Enggak 😢</button>
+    </div>
+
+    <script>
+        function jawab(pilihan) {
+            if (pilihan === 'iya') {
+                Swal.fire({
+                    title: 'Yeeey! ❤️',
+                    text: 'Aku sayang banget sama kamu!',
+                    icon: 'success',
+                    confirmButtonText: 'Aku juga ❤️',
+                    confirmButtonColor: '#ff4d6d',
+                    background: '#fff0f3',
+                    color: '#ff4d6d',
+                    didOpen: () => {
+                        spawnHeartsFromPopup();
+                        spawnSparklesFromPopup();
+                    }
+                });
+                spawnHearts();
+                spawnSparkles();
+            } else {
+                Swal.fire({
+                    title: 'Yah... 😢',
+                    text: 'Tapi aku tetap suka sama kamu 🥺',
+                    icon: 'error',
+                    confirmButtonText: 'Maaf ya 😔',
+                    confirmButtonColor: '#888',
+                    background: '#fefefe',
+                    didOpen: () => {
+                        spawnHeartsFromPopup();
+                        spawnSparklesFromPopup();
+                    }
+                });
+            }
+        }
+
+        function spawnHearts() {
+            for (let i = 0; i < 20; i++) {
+                let heart = document.createElement("div");
+                heart.classList.add("heart");
+                heart.innerHTML = "❤️";
+                heart.style.left = Math.random() * 100 + "vw";
+                heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+                heart.style.animationDuration = (Math.random() * 2 + 2) + "s";
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 3000);
+            }
+        }
+
+        function spawnSparkles() {
+            for (let i = 0; i < 15; i++) {
+                let sparkle = document.createElement("div");
+                sparkle.classList.add("sparkle");
+                sparkle.innerHTML = "✨";
+                sparkle.style.left = Math.random() * 100 + "vw";
+                sparkle.style.fontSize = (Math.random() * 10 + 10) + "px";
+                sparkle.style.animationDuration = (Math.random() * 1.5 + 1.5) + "s";
+                document.body.appendChild(sparkle);
+                setTimeout(() => { sparkle.remove(); }, 2500);
+            }
+        }
+
+        // versi efek dari popup
+        function spawnHeartsFromPopup() {
+            let popup = document.querySelector('.swal2-popup');
+            if (!popup) return;
+            let rect = popup.getBoundingClientRect();
+            for (let i = 0; i < 10; i++) {
+                let heart = document.createElement("div");
+                heart.classList.add("heart");
+                heart.innerHTML = "❤️";
+                heart.style.left = (rect.left + rect.width / 2) + "px";
+                heart.style.top = (rect.top + rect.height / 2) + "px";
+                heart.style.position = "fixed";
+                heart.style.fontSize = (Math.random() * 15 + 15) + "px";
+                heart.style.animationDuration = (Math.random() * 2 + 2) + "s";
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 3000);
+            }
+        }
+
+        function spawnSparklesFromPopup() {
+            let popup = document.querySelector('.swal2-popup');
+            if (!popup) return;
+            let rect = popup.getBoundingClientRect();
+            for (let i = 0; i < 8; i++) {
+                let sparkle = document.createElement("div");
+                sparkle.classList.add("sparkle");
+                sparkle.innerHTML = "✨";
+                sparkle.style.left = (rect.left + rect.width / 2) + "px";
+                sparkle.style.top = (rect.top + rect.height / 2) + "px";
+                sparkle.style.position = "fixed";
+                sparkle.style.fontSize = (Math.random() * 10 + 10) + "px";
+                sparkle.style.animationDuration = (Math.random() * 1.5 + 1.5) + "s";
+                document.body.appendChild(sparkle);
+                setTimeout(() => { sparkle.remove(); }, 2500);
+            }
+        }
+    </script>
+</body>
+
+</html>
